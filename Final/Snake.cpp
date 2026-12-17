@@ -50,7 +50,7 @@ void Snake::Move()
 void Snake::Grow()
 {
 	Piece tail;
-	tail.color = PURPLE;
+	tail.color = BEIGE;
 	tail.row = player[player.size() - 1].row;
 	tail.col = player[player.size() - 1].col;
 	player.push_back(tail);
@@ -69,7 +69,7 @@ void Snake::Restart(std::vector<std::vector<Node>>& grid)
 	player.clear();
 
 	Piece head;
-	head.color = DARKPURPLE;
+	head.color = ORANGE;
 	head.row = GetRandomValue(0, grid.size() - 1);
 	head.col = GetRandomValue(0, grid[0].size() - 1);
 

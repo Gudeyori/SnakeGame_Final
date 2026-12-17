@@ -8,6 +8,8 @@ void GameManager::Start()
 	// MAKE SURE STARTING FRUIT SPAWN ISNT ALWAYS THE SAME
 	SetRandomSeed(time(NULL));
 
+	powerUp.color = SKYBLUE;
+
 	Restart();
 }
 
@@ -47,10 +49,34 @@ void GameManager::Update()
 
 	frameCount++;
 
-	snake.HandleInput();
+	int framesPerMove = 20;
 
-	if (frameCount % 20 != 0)
+	if (movementOverride)
+	{
+		framesPerMove = 10; // the AI moves twice as fast
+		movementOverrideTimeLeft -= GetFrameTime();
+
+		if (movementOverrideTimeLeft <= 0)
+		{
+			movementOverride = false;
+			framesPerMove = 20;
+		}
+	}
+
+	if (!movementOverride)
+	{
+		snake.HandleInput();
+	}
+
+	if (frameCount % framesPerMove != 0)
 		return;
+
+	if (movementOverride)
+	{
+		// find a new path right before every move, then only take its first step
+		FindPathToFruit();
+		SteerSnake();
+	}
 
 	snake.Move();
 
@@ -61,12 +87,7 @@ void GameManager::Update()
 		return;
 	}
 
-	if (fruit.IsEaten(snake)) // ran into a fruit
-	{
-		fruitCount++;
-		snake.Grow();
-		fruit.Spawn(grid, snake);
-	}
+	CheckFruit();
 
 	// the snake moved, so the old path is out of date
 	FindPathToFruit();
@@ -170,6 +191,58 @@ void GameManager::ChangeGridSize(int newRows, int newCols, int newNodeSize, int 
 	Restart();
 }
 
+void GameManager::SpawnFruit()
+{
+	// dont spawn on top of the power up
+	do
+	{
+		fruit.Spawn(grid, snake);
+	} while (hasPowerUp && fruit.row == powerUp.row && fruit.col == powerUp.col);
+}
+
+void GameManager::SpawnPowerUp()
+{
+	// dont spawn on top of the fruit
+	do
+	{
+		powerUp.Spawn(grid, snake);
+	} while (powerUp.row == fruit.row && powerUp.col == fruit.col);
+
+	hasPowerUp = true;
+}
+
+void GameManager::CheckFruit()
+{
+	if (fruit.IsEaten(snake)) // ran into a fruit
+	{
+		fruitCount++;
+		snake.Grow();
+		SpawnFruit();
+
+		// every 5 fruits a power up appears, but only one at a time
+		if (!hasPowerUp)
+		{
+			fruitsUntilPowerUp--;
+
+			if (fruitsUntilPowerUp == 0)
+			{
+				SpawnPowerUp();
+				fruitsUntilPowerUp = 5;
+			}
+		}
+	}
+	else if (hasPowerUp && powerUp.IsEaten(snake)) // ran into a power up
+	{
+		fruitCount++;
+		snake.Grow();
+		hasPowerUp = false;
+
+		// the AI takes over, or gets its 10 seconds back
+		movementOverride = true;
+		movementOverrideTimeLeft = 10;
+	}
+}
+
 void GameManager::FindPathToFruit()
 {
 	// the snakes body is an obstacle
@@ -184,11 +257,74 @@ void GameManager::FindPathToFruit()
 
 	pathfinding.AStar(grid, start, end);
 
+	if (hasPowerUp)
+	{
+		std::vector<Node*> fruitPath = pathfinding.aStarTracedPath;
+		int fruitPathCost = pathfinding.GetPathCost();
+
+		pathfinding.AStar(grid, start, &grid[powerUp.row][powerUp.col]);
+
+		// keep the fruits path if its cheaper, or if the power up cant be reached
+		if (pathfinding.aStarTracedPath.empty() ||
+			(!fruitPath.empty() && fruitPathCost <= pathfinding.GetPathCost()))
+		{
+			pathfinding.aStarTracedPath = fruitPath;
+		}
+	}
+
 	// unblock the body, because the snake is about to move
 	for (int i = 1; i < snake.player.size(); i++)
 	{
 		grid[snake.player[i].row][snake.player[i].col].blocked = false;
 	}
+}
+
+void GameManager::SteerSnake()
+{
+	int headRow = snake.player[0].row;
+	int headCol = snake.player[0].col;
+
+	// follow the path
+	if (!pathfinding.aStarTracedPath.empty())
+	{
+		Node* next = pathfinding.aStarTracedPath[0];
+		snake.rowSpeed = next->row - headRow;
+		snake.colSpeed = next->col - headCol;
+		return;
+	}
+
+	// no path, so keep going straight if its safe
+	if (IsSafe(headRow + snake.rowSpeed, headCol + snake.colSpeed))
+		return;
+
+	// otherwise turn to any side that is safe
+	int rowSpeeds[4] = { -1, 1, 0, 0 };
+	int colSpeeds[4] = { 0, 0, -1, 1 };
+
+	for (int i = 0; i < 4; i++)
+	{
+		if (IsSafe(headRow + rowSpeeds[i], headCol + colSpeeds[i]))
+		{
+			snake.rowSpeed = rowSpeeds[i];
+			snake.colSpeed = colSpeeds[i];
+			return;
+		}
+	}
+}
+
+bool GameManager::IsSafe(int row, int col)
+{
+	if (row < 0 || col < 0 || row >= rows || col >= cols)
+		return false;
+
+	// the last piece is skipped because it moves out of the way
+	for (int i = 0; i < (int)snake.player.size() - 1; i++)
+	{
+		if (row == snake.player[i].row && col == snake.player[i].col)
+			return false;
+	}
+
+	return true;
 }
 
 void GameManager::Restart()
@@ -201,7 +337,12 @@ void GameManager::Restart()
 	frameCount = 0;
 	fruitCount = 0;
 
-	fruit.Spawn(grid, snake);
+	hasPowerUp = false;
+	fruitsUntilPowerUp = 5;
+	movementOverride = false;
+	movementOverrideTimeLeft = 0;
+
+	SpawnFruit();
 	FindPathToFruit();
 
 	isPaused = false;

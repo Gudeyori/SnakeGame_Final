@@ -17,7 +17,7 @@ public:
 	void EndFrame();
 
 	void DrawPathLine(GameManager& game); // from the head to the fruit
-	void DrawBar(GameManager& game); // cost legend and path cost
+	void DrawBar(GameManager& game); // cost legend, path cost, score and mode
 
 	void DisplayScreenText(std::string text1, std::string text2);
 	void Pause();

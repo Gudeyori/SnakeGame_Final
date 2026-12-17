@@ -24,6 +24,14 @@ public:
 	Fruit fruit;
 	int fruitCount = 0;
 
+	// the blue fruit, eating it lets the AI steer
+	Fruit powerUp;
+	bool hasPowerUp = false;
+	int fruitsUntilPowerUp = 5;
+
+	bool movementOverride = false; // true while the AI is steering
+	float movementOverrideTimeLeft = 0; // in seconds
+
 	Pathfinding pathfinding;
 
 	int frameCount = 0;
@@ -39,6 +47,11 @@ public:
 	void CreateHotZones(int numberOfHotZones);
 	void ResetNodes(); // set visitied to false to allow new paths to be drawn
 	void ChangeGridSize(int newRows, int newCols, int newNodeSize, int newMinHotZones, int newMaxHotZones);
-	void FindPathToFruit();
+	void SpawnFruit();
+	void SpawnPowerUp();
+	void CheckFruit();
+	void FindPathToFruit(); // whichever fruit is cheapest to reach
+	void SteerSnake(); // the AI picks the next direction
+	bool IsSafe(int row, int col);
 	void Restart();
 };

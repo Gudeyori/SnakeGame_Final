@@ -38,6 +38,11 @@ void Display::Draw(GameManager& game)
 
 		game.fruit.Draw(game.grid);
 
+		if (game.hasPowerUp)
+		{
+			game.powerUp.Draw(game.grid);
+		}
+
 		// go through the entire grid and draw each node
 		for (int i = 0; i < game.grid.size(); i++)
 			for (int j = 0; j < game.grid[i].size(); j++)
@@ -108,6 +113,19 @@ void Display::DrawBar(GameManager& game)
 		}
 
 		DrawText(pathText.c_str(), 300, textY, fontSize, RED);
+	}
+
+	std::string scoreText = "SCORE: " + std::to_string(game.fruitCount);
+	DrawText(scoreText.c_str(), 510, textY, fontSize, WHITE);
+
+	if (game.movementOverride)
+	{
+		// TextFormat shows the time with 1 decimal
+		DrawText(TextFormat("AI %.1f", game.movementOverrideTimeLeft), 680, textY, fontSize, SKYBLUE);
+	}
+	else
+	{
+		DrawText("HUMAN", 680, textY, fontSize, WHITE);
 	}
 }
 

@@ -15,7 +15,7 @@ void Node::DrawHeat()
         return;
 
     float strength = weight / 5.0f; // 5 is the "hottest" we can be
-    DrawRectangle(position.x, position.y, size, size, Fade(ORANGE, strength)); // Fade makes colors see-through! :D
+    DrawRectangle(position.x, position.y, size, size, Fade(YELLOW, strength)); // Fade makes colors see-through! :D
 }
 
 void Node::DrawPath()
