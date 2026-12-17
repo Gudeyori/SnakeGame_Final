@@ -217,6 +217,14 @@ void GameManager::CheckFruit()
 	{
 		fruitCount++;
 		snake.Grow();
+
+		// no room left for another fruit, so the game is over
+		if (!HasFreeCell(hasPowerUp ? 1 : 0))
+		{
+			gameOver = true;
+			return;
+		}
+
 		SpawnFruit();
 
 		// every 5 fruits a power up appears, but only one at a time
@@ -224,7 +232,7 @@ void GameManager::CheckFruit()
 		{
 			fruitsUntilPowerUp--;
 
-			if (fruitsUntilPowerUp == 0)
+			if (fruitsUntilPowerUp <= 0 && HasFreeCell(1))
 			{
 				SpawnPowerUp();
 				fruitsUntilPowerUp = 5;
@@ -241,6 +249,14 @@ void GameManager::CheckFruit()
 		movementOverride = true;
 		movementOverrideTimeLeft = 10;
 	}
+}
+
+bool GameManager::HasFreeCell(int fruitsOnGrid)
+{
+	// the snake just grew, so its last 2 pieces share a cell
+	int takenCells = snake.player.size() - 1 + fruitsOnGrid;
+
+	return takenCells < rows * cols;
 }
 
 void GameManager::FindPathToFruit()

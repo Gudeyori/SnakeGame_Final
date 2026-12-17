@@ -50,6 +50,7 @@ public:
 	void SpawnFruit();
 	void SpawnPowerUp();
 	void CheckFruit();
+	bool HasFreeCell(int fruitsOnGrid); // is there room for another fruit?
 	void FindPathToFruit(); // whichever fruit is cheapest to reach
 	void SteerSnake(); // the AI picks the next direction
 	bool IsSafe(int row, int col);

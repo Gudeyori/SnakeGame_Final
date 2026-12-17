@@ -74,7 +74,7 @@ void Display::DrawPathLine(GameManager& game)
 		Vector2 s = Vector2{ previous->position.x + half, previous->position.y + half };
 		Vector2 e = Vector2{ node->position.x + half, node->position.y + half };
 
-		DrawLineEx(s, e, 3, RED);
+		DrawLineEx(s, e, 3, DARKPURPLE);
 		previous = node;
 	}
 }
