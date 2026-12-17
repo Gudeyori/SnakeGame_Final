@@ -3,14 +3,19 @@
 #include "Node.h"
 #include "Snake.h"
 #include "Fruit.h"
+#include "Pathfinding.h"
 
 class GameManager
 {
 public:
+	static const int barHeight = 60; // the bar above the grid
+
 	// these change with the grid presets
 	int rows = 10;
 	int cols = 10;
 	int nodeSize = 80;
+	int minHotZones = 1;
+	int maxHotZones = 2;
 
 	std::vector<std::vector<Node>> grid; // 2D vector of Nodes
 
@@ -18,6 +23,8 @@ public:
 
 	Fruit fruit;
 	int fruitCount = 0;
+
+	Pathfinding pathfinding;
 
 	int frameCount = 0;
 
@@ -29,6 +36,9 @@ public:
 	void Update(); // frame by frame calculation
 
 	void CreateGrid();
-	void ChangeGridSize(int newRows, int newCols, int newNodeSize);
+	void CreateHotZones(int numberOfHotZones);
+	void ResetNodes(); // set visitied to false to allow new paths to be drawn
+	void ChangeGridSize(int newRows, int newCols, int newNodeSize, int newMinHotZones, int newMaxHotZones);
+	void FindPathToFruit();
 	void Restart();
 };

@@ -29,6 +29,11 @@ void Display::Draw(GameManager& game)
 	}
 	else
 	{
+		// draw the heat first so the snake shows on top
+		for (int i = 0; i < game.grid.size(); i++)
+			for (int j = 0; j < game.grid[i].size(); j++)
+				game.grid[i][j].DrawHeat();
+
 		game.snake.Draw(game.grid);
 
 		game.fruit.Draw(game.grid);
@@ -37,12 +42,73 @@ void Display::Draw(GameManager& game)
 		for (int i = 0; i < game.grid.size(); i++)
 			for (int j = 0; j < game.grid[i].size(); j++)
 				game.grid[i][j].Draw();
+
+		if (IsKeyDown(KEY_C))
+		{
+			DrawPathLine(game);
+		}
 	}
+
+	DrawBar(game);
 }
 
 void Display::EndFrame()
 {
 	EndDrawing();
+}
+
+void Display::DrawPathLine(GameManager& game)
+{
+	Snake::Piece& head = game.snake.player[0];
+	Node* previous = &game.grid[head.row][head.col];
+
+	for (Node* node : game.pathfinding.aStarTracedPath)
+	{
+		float half = node->size / 2;
+
+		Vector2 s = Vector2{ previous->position.x + half, previous->position.y + half };
+		Vector2 e = Vector2{ node->position.x + half, node->position.y + half };
+
+		DrawLineEx(s, e, 3, RED);
+		previous = node;
+	}
+}
+
+void Display::DrawBar(GameManager& game)
+{
+	int fontSize = 20;
+	int boxSize = 30;
+	int boxY = (GameManager::barHeight - boxSize) / 2;
+	int textY = (GameManager::barHeight - fontSize) / 2;
+
+	DrawText("COST", 15, textY, fontSize, WHITE);
+
+	// one box for each cost, drawn the same way as the grid
+	for (int cost = 1; cost <= 5; cost++)
+	{
+		float boxX = 85 + (cost - 1) * (boxSize + 8);
+
+		Node box = Node(0, 0, Vector2{ boxX, (float)boxY }, boxSize);
+		box.weight = cost;
+		box.DrawHeat();
+		box.Draw();
+
+		std::string number = std::to_string(cost);
+		int numberWidth = MeasureText(number.c_str(), fontSize);
+		DrawText(number.c_str(), boxX + boxSize / 2 - numberWidth / 2, textY, fontSize, WHITE);
+	}
+
+	if (IsKeyDown(KEY_C) && !game.gameOver && !game.isPaused)
+	{
+		std::string pathText = "NO PATH";
+
+		if (!game.pathfinding.aStarTracedPath.empty())
+		{
+			pathText = "PATH COST: " + std::to_string(game.pathfinding.GetPathCost());
+		}
+
+		DrawText(pathText.c_str(), 300, textY, fontSize, RED);
+	}
 }
 
 void Display::DisplayScreenText(std::string text1, std::string text2)

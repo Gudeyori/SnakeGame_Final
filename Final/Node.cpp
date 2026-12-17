@@ -25,15 +25,7 @@ void Node::DrawPath()
 
 void Node::Draw()
 {
-    if (blocked || startEnd)
-        DrawRectangle(position.x, position.y, size, size, fillColor);
-
     DrawRectangleLines(position.x, position.y, size, size, outlineColor);
-
-    if (!startEnd && step != -1)
-    {
-        text = std::to_string(step);
-    }
 
     int textHeight = 20; // font Size -> text height
     int textWidth = MeasureText(text.c_str(), textHeight); // text width
