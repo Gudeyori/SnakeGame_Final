@@ -5,10 +5,9 @@ A grid-based Snake game built using **C++** and the **raylib** graphics library.
 This is my final project for VGP230 (2D Game Development) at LaSalle College Vancouver. It combines two of my earlier projects: the playable snake from [SnakeGame_V1](https://github.com/Gudeyori/SnakeGame_V1), and the nodes, hotzones and A\* from [AiSnake_V2](https://github.com/Gudeyori/AiSnake_V2).
 
 ## 🎮 Overview
+Collect fruit to grow longer, and avoid the walls and your own body. The yellow areas on the grid are **hotzones**, which cost more to travel through. They don't affect you while you are playing, but the AI takes them into account and goes around them when that is cheaper.
 
 <img width="794" height="844" alt="FinalSnakeBoi" src="https://github.com/user-attachments/assets/c97ae145-144e-4577-abc1-0a32098d2565" />
-
-Collect fruit to grow longer, and avoid the walls and your own body. The yellow areas on the grid are **hotzones**, which cost more to travel through. They don't affect you while you are playing, but the AI takes them into account and goes around them when that is cheaper.
 
 ## ✨ Features
 
